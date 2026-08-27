@@ -8,6 +8,8 @@ import {
 } from 'lucide-react'
 import SensorService from '../services/sensorService'
 import { WifiLocationService, WifiLocationData } from '../services/wifiLocationService'
+import type { SensorData, SensorStatus } from '../types/sensor'
+import type { LucideIcon } from 'lucide-react'
 
 interface SmartAdvisory {
   id: string
@@ -35,7 +37,7 @@ interface WeatherAlert {
   active: boolean
 }
 
-const categoryIcons: Record<string, any> = {
+const categoryIcons: Record<SmartAdvisory['type'], LucideIcon> = {
   irrigation: Droplets,
   pest_control: Bug,
   harvest: Wheat,
@@ -61,14 +63,14 @@ const severityColors: Record<string, string> = {
 // Hindi translations
 const translations = {
   en: {
-    title: "AI Farming Advisories",
-    subtitle: "Smart recommendations based on sensor data & weather predictions",
+    title: "Rule-based Farming Advisories",
+    subtitle: "Guidance generated from available sensor readings and weather data",
     temp: "Temp",
     humidity: "Humidity",
-    rainRisk: "Rain Risk",
+    rainRisk: "Heuristic Rain Risk",
     activeAdvisories: "Active Advisories",
     criticalAlerts: "Critical Alerts",
-    smartRecommendations: "Smart Farming Recommendations",
+    smartRecommendations: "Rule-based Farming Guidance",
     weatherAlerts: "Weather & System Alerts",
     basedOn: "Based on",
     validUntil: "Valid until",
@@ -76,7 +78,7 @@ const translations = {
     actionItems: "Action Items",
     impact: "Impact",
     precautions: "Precautions",
-    confidence: "confidence",
+    confidence: "rule score",
     irrigation: "Irrigation",
     pest_control: "Pest Control",
     harvest: "Harvest",
@@ -89,16 +91,16 @@ const translations = {
     low: "Low",
     all: "All",
     active: "ACTIVE",
-    loading: "Generating Smart Advisories...",
-    immediateIrrigation: "Immediate Irrigation Required",
-    immediateIrrigationMsg: "Soil moisture is critically low with high rain probability expected.",
-    immediateIrrigationRec: "Irrigate your fields immediately to prevent crop stress. Consider drip irrigation for water efficiency.",
+    loading: "Generating Farming Guidance...",
+    immediateIrrigation: "Check Irrigation Need",
+    immediateIrrigationMsg: "Air humidity is low. This sensor does not measure soil moisture.",
+    immediateIrrigationRec: "Check soil moisture at root depth before deciding whether and how much to irrigate.",
     highPestRisk: "High Pest Risk Alert",
     highPestRiskMsg: "Current conditions favor pest proliferation.",
-    highPestRiskRec: "Implement preventive pest control measures immediately.",
+    highPestRiskRec: "Inspect crops first and treat only confirmed pest activity using local agronomy guidance.",
     urgentHarvest: "Urgent Harvest Recommendation",
     urgentHarvestMsg: "Heavy rainfall predicted with high probability.",
-    urgentHarvestRec: "Harvest mature crops immediately to prevent damage and loss.",
+    urgentHarvestRec: "Verify the rain estimate with a trusted forecast before changing the harvest schedule.",
     delayPlanting: "Delay Planting Activities",
     delayPlantingMsg: "Low temperature detected.",
     delayPlantingRec: "Postpone planting until soil temperatures improve for better germination.",
@@ -110,14 +112,14 @@ const translations = {
     sensorOfflineMsg: "ESP32 sensor is currently offline. Data may be outdated."
   },
   hi: {
-    title: "AI कृषि सलाह",
-    subtitle: "सेंसर डेटा और मौसम पूर्वानुमान के आधार पर स्मार्ट अनुशंसाएं",
+    title: "नियम-आधारित कृषि सलाह",
+    subtitle: "उपलब्ध सेंसर रीडिंग और मौसम डेटा से तैयार मार्गदर्शन",
     temp: "तापमान",
     humidity: "नमी",
-    rainRisk: "वर्षा जोखिम",
+    rainRisk: "अनुमानित वर्षा जोखिम",
     activeAdvisories: "सक्रिय सलाह",
     criticalAlerts: "नाजुक चेतावनियां",
-    smartRecommendations: "स्मार्ट कृषि अनुशंसाएं",
+    smartRecommendations: "नियम-आधारित कृषि मार्गदर्शन",
     weatherAlerts: "मौसम और सिस्टम चेतावनियां",
     basedOn: "आधार",
     validUntil: "तब तक मान्य",
@@ -125,7 +127,7 @@ const translations = {
     actionItems: "कार्य वस्तुएं",
     impact: "प्रभाव",
     precautions: "सावधानियां",
-    confidence: "विश्वास",
+    confidence: "नियम स्कोर",
     irrigation: "सिंचाई",
     pest_control: "कीट नियंत्रण",
     harvest: "फसल कटाई",
@@ -138,16 +140,16 @@ const translations = {
     low: "कम",
     all: "सभी",
     active: "सक्रिय",
-    loading: "स्मार्ट सलाह उत्पन्न हो रही हैं...",
-    immediateIrrigation: "तत्काल सिंचाई आवश्यक",
-    immediateIrrigationMsg: "आपके खेत की मिट्टी में पानी बहुत कम है और अगले 24 घंटों में भारी बारिश होने की संभावना है।",
-    immediateIrrigationRec: "अपनी फसलों को मरने से बचाने के लिए आज ही सिंचाई करें। ड्रिप सिंचाई का उपयोग करें ताकि पानी की बचत हो और फसलों को ठीक से पानी मिले।",
+    loading: "कृषि मार्गदर्शन तैयार हो रहा है...",
+    immediateIrrigation: "सिंचाई की जरूरत जांचें",
+    immediateIrrigationMsg: "हवा की नमी कम है। यह सेंसर मिट्टी की नमी नहीं मापता।",
+    immediateIrrigationRec: "सिंचाई का निर्णय लेने से पहले जड़ों की गहराई पर मिट्टी की नमी जांचें।",
     highPestRisk: "कीट प्रकोप का खतरा",
     highPestRiskMsg: "गर्मी और नमी का स्तर बहुत ज्यादा है, जिससे कीट प्रकोप फैलने का खतरा बढ़ गया है।",
-    highPestRiskRec: "अपनी फसलों को कीटों से बचाने के लिए तुरंत दवाई का छिड़काव करें। जैविक कीटनाशक का उपयोग करें ताकि फसल और जमीन दोनों सुरक्षित रहें।",
+    highPestRiskRec: "पहले फसल में कीट की पुष्टि करें और स्थानीय कृषि सलाह के अनुसार ही उपचार करें।",
     urgentHarvest: "तुरंत फसल काटने की सलाह",
     urgentHarvestMsg: "अगले 24 घंटों में भारी बारिश होने की 80% संभावना है, जिससे आपकी तैयार फसलें खराब हो सकती हैं।",
-    urgentHarvestRec: "अपनी सभी तैयार फसलों को आज ही काट लें और उन्हें सूखी जगह पर सुरक्षित रखें। खेत में पानी निकासने की व्यवस्था करें।",
+    urgentHarvestRec: "कटाई का समय बदलने से पहले वर्षा अनुमान को भरोसेमंद मौसम पूर्वानुमान से जांचें।",
     delayPlanting: "बीज बोना टालें",
     delayPlantingMsg: "मौसम का तापमान बहुत कम है, जिससे बीज ठीक से अंकुरित नहीं होंगे।",
     delayPlantingRec: "3-5 दिन इंतजार करें जब तक मौसम गर्म न हो जाए। ठंड सहने वाले बीज चुनें और मिट्टी को अच्छी तरह तैयार करें।",
@@ -169,8 +171,10 @@ export default function Advisories() {
   })
   const [smartAdvisories, setSmartAdvisories] = useState<SmartAdvisory[]>([])
   const [weatherAlerts, setWeatherAlerts] = useState<WeatherAlert[]>([])
-  const [sensorData, setSensorData] = useState<any>(null)
+  const [sensorData, setSensorData] = useState<SensorData | null>(null)
+  const [sensorStatus, setSensorStatus] = useState<SensorStatus | null>(null)
   const [weatherData, setWeatherData] = useState<WifiLocationData | null>(null)
+  const [dataNotice, setDataNotice] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   const t = translations[language]
@@ -185,23 +189,32 @@ export default function Advisories() {
       try {
         setIsLoading(true)
         
-        // Load sensor data
         const sensorService = SensorService.getInstance()
-        const currentSensorData = await sensorService.getSensorData()
+        const [currentSensorData, currentSensorStatus] = await Promise.all([
+          sensorService.getSensorData(),
+          sensorService.getSensorStatus()
+        ])
         setSensorData(currentSensorData)
+        setSensorStatus(currentSensorStatus)
 
-        // Load weather data
         const wifiService = WifiLocationService.getInstance()
-        const currentWeatherData = await wifiService.getCurrentLocationWeather()
+        let currentWeatherData: WifiLocationData | null = null
+        try {
+          currentWeatherData = await wifiService.getCurrentLocationWeather()
+          setDataNotice(null)
+        } catch {
+          try {
+            currentWeatherData = await wifiService.getWeatherByCoordinates(23.2599, 77.4126)
+            setDataNotice(language === 'en'
+              ? 'Location access was unavailable. Showing live weather for Bhopal.'
+              : 'स्थान उपलब्ध नहीं था। भोपाल का लाइव मौसम दिखाया जा रहा है।')
+          } catch {
+            setDataNotice(language === 'en'
+              ? 'Live weather is unavailable. Advisories use sensor readings only.'
+              : 'लाइव मौसम उपलब्ध नहीं है। सलाह केवल सेंसर रीडिंग पर आधारित है।')
+          }
+        }
         setWeatherData(currentWeatherData)
-
-        // Generate smart advisories based on sensor and weather data
-        const advisories = generateSmartAdvisories(currentSensorData, currentWeatherData)
-        setSmartAdvisories(advisories)
-
-        // Generate weather alerts
-        const alerts = generateWeatherAlerts(currentSensorData, currentWeatherData)
-        setWeatherAlerts(alerts)
 
       } catch (error) {
         console.error('Error loading advisory data:', error)
@@ -217,60 +230,63 @@ export default function Advisories() {
     return () => clearInterval(interval)
   }, [])
 
-  const generateSmartAdvisories = (sensorData: any, weatherData: WifiLocationData | null): SmartAdvisory[] => {
+  const generateSmartAdvisories = (sensorData: SensorData | null, weatherData: WifiLocationData | null): SmartAdvisory[] => {
     const advisories: SmartAdvisory[] = []
     const now = new Date()
     const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+    if (!sensorData) return advisories
 
-    // Irrigation advisories based on sensor data
-    if (sensorData?.current?.humidity < 40 && sensorData?.prediction?.probability > 60) {
+    const { current, prediction } = sensorData
+
+    // DHT11 humidity is air humidity, so irrigation advice requires a soil check.
+    if (current.humidity < 40 && prediction.probability > 60) {
       advisories.push({
         id: 'irrigation-urgent',
         type: 'irrigation',
         priority: 'critical',
         title: t.immediateIrrigation,
         message: language === 'en' 
-          ? `Soil moisture is critically low at ${sensorData.current.humidity}% with high rain probability expected.`
-          : `मिट्टी की नमी ${sensorData.current.humidity}% पर बहुत कम है और उच्च वर्षा संभावना है।`,
+          ? `Air humidity is ${current.humidity}%. Rain likelihood is elevated, but soil moisture is unknown.`
+          : `हवा की नमी ${current.humidity}% है। वर्षा की संभावना अधिक है, लेकिन मिट्टी की नमी अज्ञात है।`,
         recommendation: t.immediateIrrigationRec,
         actionItems: language === 'en' ? [
-          'Start irrigation within 2 hours',
           'Check soil moisture at root depth',
           'Monitor for signs of water stress',
-          'Adjust irrigation schedule based on rain forecast'
+          'Check the rain forecast before irrigating',
+          'Irrigate only if field observations confirm a need'
         ] : [
-          'अगले 2 घंटे के अंदर अपने खेत में पानी देना शुरू कर दें',
           'फसल की जड़ों तक मिट्टी गीली है या नहीं, यह जांच लें',
           'पौधों के पत्ते सूखे तो नहीं, इस पर ध्यान रखें',
-          'अगर बारिश होने वाली है तो सिंचाई कम कर दें'
+          'सिंचाई से पहले वर्षा पूर्वानुमान जांचें',
+          'खेत की जांच में जरूरत मिले तभी सिंचाई करें'
         ],
-        basedOn: language === 'en' ? ['Low soil humidity', 'High rainfall probability'] : ['कम मिट्टी नमी', 'उच्च वर्षा संभावना'],
+        basedOn: language === 'en' ? ['Low air humidity', 'Heuristic rainfall likelihood'] : ['कम हवा नमी', 'अनुमानित वर्षा संभावना'],
         timeGenerated: now,
         validUntil: tomorrow,
         confidence: 85
       })
-    } else if (sensorData?.current?.humidity < 50) {
+    } else if (current.humidity < 50) {
       advisories.push({
         id: 'irrigation-moderate',
         type: 'irrigation',
         priority: 'medium',
-        title: language === 'en' ? 'Moderate Irrigation Needed' : 'मध्यम सिंचाई आवश्यक',
+        title: language === 'en' ? 'Check Soil Before Irrigating' : 'सिंचाई से पहले मिट्टी जांचें',
         message: language === 'en' 
-          ? `Soil moisture is below optimal at ${sensorData.current.humidity}%.`
-          : `मिट्टी की नमी ${sensorData.current.humidity}% पर इष्टतम से कम है।`,
+          ? `Air humidity is ${current.humidity}%. This is not a soil-moisture reading.`
+          : `हवा की नमी ${current.humidity}% है। यह मिट्टी की नमी की रीडिंग नहीं है।`,
         recommendation: language === 'en' 
-          ? 'Plan irrigation within the next 12-24 hours to maintain crop health.'
-          : 'फसल स्वास्थ्य बनाए रखने के लिए अगले 12-24 घंटों के भीतर सिंचाई की योजना बनाएं।',
+          ? 'Inspect soil moisture and crop stress before scheduling irrigation.'
+          : 'सिंचाई तय करने से पहले मिट्टी की नमी और फसल में तनाव जांचें।',
         actionItems: language === 'en' ? [
-          'Schedule irrigation for tomorrow morning',
+          'Check soil moisture at root depth',
           'Check irrigation system functionality',
           'Monitor weather conditions before irrigation'
         ] : [
-          'कल सुबह के लिए सिंचाई निर्धारित करें',
+          'जड़ों की गहराई पर मिट्टी की नमी जांचें',
           'सिंचाई प्रणाली की कार्यक्षमता जांचें',
           'सिंचाई से पहले मौसम की स्थितियां जांचें'
         ],
-        basedOn: language === 'en' ? ['Moderate soil humidity'] : ['मध्यम मिट्टी नमी'],
+        basedOn: language === 'en' ? ['Low air humidity'] : ['कम हवा नमी'],
         timeGenerated: now,
         validUntil: tomorrow,
         confidence: 75
@@ -278,24 +294,24 @@ export default function Advisories() {
     }
 
     // Pest control advisories
-    if (sensorData?.current?.temperature > 28 && sensorData?.current?.humidity > 70) {
+    if (current.temperature > 28 && current.humidity > 70) {
       advisories.push({
         id: 'pest-alert',
         type: 'pest_control',
         priority: 'high',
         title: t.highPestRisk,
         message: language === 'en' 
-          ? `Current conditions (${sensorData.current.temperature}°C, ${sensorData.current.humidity}% humidity) favor pest proliferation.`
-          : `वर्तमान परिस्थितियां (${sensorData.current.temperature}°C, ${sensorData.current.humidity}% नमी) कीट प्रसार के अनुकूल हैं।`,
+          ? `Current conditions (${current.temperature}°C, ${current.humidity}% humidity) favor pest proliferation.`
+          : `वर्तमान परिस्थितियां (${current.temperature}°C, ${current.humidity}% नमी) कीट प्रसार के अनुकूल हैं।`,
         recommendation: t.highPestRiskRec,
         actionItems: language === 'en' ? [
           'Inspect crops for pest activity',
-          'Apply preventive organic pesticides',
+          'Treat only confirmed pest activity using local guidance',
           'Increase field monitoring frequency',
           'Consider biological control methods'
         ] : [
           'अपनी फसलों में कीट हैं या नहीं, अच्छी तरह जांच करें',
-          'जैविक दवाई का छिड़काव करें ताकि कीट न लगें',
+          'कीट की पुष्टि होने पर स्थानीय सलाह के अनुसार उपचार करें',
           'हर दिन खेत में जाकर फसलों को देखें',
           'अच्छे कीट जैसे लेडीबग और तेंगे का उपयोग करें'
         ],
@@ -307,28 +323,28 @@ export default function Advisories() {
     }
 
     // Harvest advisories
-    if (sensorData?.prediction?.probability > 80 && sensorData?.prediction?.intensity === 'heavy') {
+    if (prediction.probability > 80 && prediction.intensity === 'heavy') {
       advisories.push({
         id: 'harvest-urgent',
         type: 'harvest',
         priority: 'critical',
         title: t.urgentHarvest,
         message: language === 'en' 
-          ? `Heavy rainfall predicted with ${sensorData.prediction.probability}% probability.`
-          : `भारी वर्षा ${sensorData.prediction.probability}% संभावना के साथ भविष्यवाणी की गई है।`,
+          ? `The DHT11 heuristic indicates ${prediction.probability}% heavy-rain likelihood; this is not a provider forecast.`
+          : `DHT11 नियम-आधारित अनुमान भारी वर्षा की ${prediction.probability}% संभावना दिखाता है; यह मौसम प्रदाता का पूर्वानुमान नहीं है।`,
         recommendation: t.urgentHarvestRec,
         actionItems: language === 'en' ? [
-          'Harvest all ready crops within 24 hours',
+          'Check a trusted local weather forecast',
+          'Prioritize harvest-ready crops only if rain is confirmed',
           'Secure harvested produce in dry storage',
-          'Prepare drainage systems in fields',
-          'Postpone any field operations'
+          'Prepare drainage systems in fields'
         ] : [
-          'जो फसलें तैयार हैं, उन्हें अगले 24 घंटों में काट लें',
+          'भरोसेमंद स्थानीय मौसम पूर्वानुमान जांचें',
+          'वर्षा की पुष्टि होने पर ही तैयार फसलों को प्राथमिकता दें',
           'कटी हुई फसल को छत के नीचे सूखी जगह रखें',
-          'खेत में पानी निकालने के लिए नालियां बनाएं',
-          'खेत में कोई भी काम अभी न करें'
+          'खेत में पानी निकालने के लिए नालियां बनाएं'
         ],
-        basedOn: language === 'en' ? ['Heavy rainfall prediction'] : ['भारी वर्षा पूर्वानुमान'],
+        basedOn: language === 'en' ? ['Heuristic rainfall estimate'] : ['नियम-आधारित वर्षा अनुमान'],
         timeGenerated: now,
         validUntil: new Date(now.getTime() + 12 * 60 * 60 * 1000),
         confidence: 88
@@ -367,7 +383,11 @@ export default function Advisories() {
     return advisories
   }
 
-  const generateWeatherAlerts = (sensorData: any, weatherData: WifiLocationData | null): WeatherAlert[] => {
+  const generateWeatherAlerts = (
+    sensorData: SensorData | null,
+    sensorStatus: SensorStatus | null,
+    weatherData: WifiLocationData | null
+  ): WeatherAlert[] => {
     const alerts: WeatherAlert[] = []
     const now = new Date()
 
@@ -385,12 +405,12 @@ export default function Advisories() {
           ? 'Risk of heat stress, reduced pollination, increased water requirements'
           : 'गर्मी तनाव का जोखिम, परागण में कमी, बढ़ी हुई पानी की आवश्यकता',
         precautions: language === 'en' ? [
-          'Increase irrigation frequency',
+          'Check soil moisture and crop stress before irrigating',
           'Provide shade for sensitive crops',
           'Monitor livestock for heat stress',
           'Avoid field work during peak heat hours'
         ] : [
-          'फसलों को अधिक बार पानी दें',
+          'सिंचाई से पहले मिट्टी की नमी और फसल का तनाव जांचें',
           'नाजुक पौधों को छाया में रखें',
           'पशुओं को ठंडी जगह पर रखें और उन्हें पानी दें',
           'दोपहर 12 से 3 बजे के बीच खेत में काम न करें'
@@ -430,7 +450,7 @@ export default function Advisories() {
     }
 
     // Sensor malfunction alerts
-    if (sensorData && !sensorData.status.isConnected) {
+    if (sensorData?.source === 'simulation-fallback' && sensorStatus && !sensorStatus.isConnected) {
       alerts.push({
         id: 'sensor-offline',
         type: 'sensor',
@@ -438,8 +458,8 @@ export default function Advisories() {
         title: t.sensorOffline,
         message: t.sensorOfflineMsg,
         impact: language === 'en' 
-          ? 'Reduced accuracy of weather predictions and irrigation recommendations'
-          : 'मौसम पूर्वानुमान और सिंचाई अनुशंसाओं की कम सटीकता',
+          ? 'Heuristic rain guidance may rely on simulated sensor readings'
+          : 'नियम-आधारित वर्षा मार्गदर्शन सिम्युलेटेड सेंसर रीडिंग पर निर्भर हो सकता है',
         precautions: language === 'en' ? [
           'Check sensor power supply',
           'Verify WiFi connection',
@@ -459,24 +479,28 @@ export default function Advisories() {
     return alerts
   }
 
-  const allAlerts = [...weatherAlerts, ...smartAdvisories.map(advisory => ({
-    id: advisory.id,
-    type: advisory.type as any,
-    severity: advisory.priority as any,
-    title: advisory.title,
-    message: advisory.message,
-    time: advisory.timeGenerated.toLocaleString(),
-    active: true
-  }))]
+  useEffect(() => {
+    if (!sensorData) return
+    setSmartAdvisories(generateSmartAdvisories(sensorData, weatherData))
+    setWeatherAlerts(generateWeatherAlerts(sensorData, sensorStatus, weatherData))
+  }, [language, sensorData, sensorStatus, weatherData])
 
-  const filteredAlerts = allAlerts.filter(a => filter === 'all' || a.type === filter)
+  const filteredSmartAdvisories = smartAdvisories.filter(
+    advisory => filter === 'all' || advisory.priority === filter
+  )
+  const filteredWeatherAlerts = weatherAlerts.filter(
+    alert => filter === 'all' || alert.severity === filter
+  )
+  const criticalAlerts = filteredWeatherAlerts.filter(alert => alert.severity === 'critical')
+  const regularAlerts = filteredWeatherAlerts.filter(alert => alert.severity !== 'critical')
+  const allAlertCount = weatherAlerts.length + smartAdvisories.length
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center">
         <div className="text-center">
           <Activity className="w-16 h-16 animate-pulse text-blue-600 mx-auto mb-4" />
-          <p className="text-xl text-gray-700 font-medium">Generating Smart Advisories...</p>
+          <p className="text-xl text-gray-700 font-medium">{t.loading}</p>
         </div>
       </div>
     )
@@ -505,17 +529,27 @@ export default function Advisories() {
               <div className="flex items-center gap-6 text-sm text-gray-600">
                 <div className="flex items-center gap-2">
                   <Thermometer className="w-4 h-4" />
-                  <span>{t.temp}: {sensorData?.current?.temperature || '--'}°C</span>
+                  <span>{t.temp}: {sensorData?.current?.temperature ?? '--'}°C</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Droplets className="w-4 h-4" />
-                  <span>{t.humidity}: {sensorData?.current?.humidity || '--'}%</span>
+                  <span>{t.humidity}: {sensorData?.current?.humidity ?? '--'}%</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4" />
-                  <span>{t.rainRisk}: {sensorData?.prediction?.probability || '--'}%</span>
+                  <span>{t.rainRisk}: {sensorData?.prediction?.probability ?? '--'}%</span>
                 </div>
               </div>
+              <p className="mt-2 text-xs font-medium text-gray-500">
+                {sensorData?.source === 'esp32'
+                  ? (language === 'en' ? 'Sensor source: live ESP32' : 'सेंसर स्रोत: लाइव ESP32')
+                  : sensorData?.source === 'simulation-fallback'
+                    ? (language === 'en' ? 'Sensor source: simulated fallback after ESP32 failure' : 'सेंसर स्रोत: ESP32 विफलता के बाद सिमुलेटेड फॉलबैक')
+                    : (language === 'en' ? 'Sensor source: simulation' : 'सेंसर स्रोत: सिमुलेशन')}
+                {weatherData
+                  ? (language === 'en' ? ' • Weather source: live WeatherAPI' : ' • मौसम स्रोत: लाइव WeatherAPI')
+                  : (language === 'en' ? ' • Live weather unavailable' : ' • लाइव मौसम उपलब्ध नहीं')}
+              </p>
             </div>
             <div className="flex items-center gap-3">
               <div className="px-4 py-2 bg-green-100 border-2 border-green-300 rounded-xl">
@@ -536,6 +570,12 @@ export default function Advisories() {
           </div>
         </motion.div>
 
+        {dataNotice && (
+          <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+            {dataNotice}
+          </div>
+        )}
+
         {/* Alert Tabs */}
         <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
           {(['all', 'critical', 'high', 'medium', 'low'] as const).map((f) => (
@@ -549,13 +589,19 @@ export default function Advisories() {
               }`}
             >
               {t[f as keyof typeof t]}
-              {f === 'all' && <span className="ml-2 bg-blue-100 text-blue-600 px-2 py-1 rounded-full text-xs">{allAlerts.length}</span>}
+              {f === 'all' && <span className="ml-2 bg-blue-100 text-blue-600 px-2 py-1 rounded-full text-xs">{allAlertCount}</span>}
             </button>
           ))}
         </div>
 
+        {filteredSmartAdvisories.length === 0 && filteredWeatherAlerts.length === 0 && (
+          <div className="mb-8 rounded-2xl border-2 border-gray-200 bg-white p-8 text-center text-gray-600">
+            {language === 'en' ? 'No advisories match this priority.' : 'इस प्राथमिकता से मेल खाने वाली कोई सलाह नहीं है।'}
+          </div>
+        )}
+
         {/* Critical Alerts First */}
-        {weatherAlerts.filter(alert => alert.severity === 'critical').length > 0 && (
+        {criticalAlerts.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -563,10 +609,10 @@ export default function Advisories() {
           >
             <h2 className="text-2xl font-bold text-red-800 mb-4 flex items-center gap-2">
               <AlertTriangle className="w-6 h-6" />
-              Critical Alerts
+              {t.criticalAlerts}
             </h2>
             <div className="grid gap-4">
-              {weatherAlerts.filter(alert => alert.severity === 'critical').map((alert, index) => (
+              {criticalAlerts.map((alert, index) => (
                 <motion.div
                   key={alert.id}
                   initial={{ opacity: 0, x: -20 }}
@@ -583,17 +629,17 @@ export default function Advisories() {
                         <h3 className="text-xl font-bold text-red-900">{alert.title}</h3>
                         {alert.active && (
                           <span className="px-3 py-1 bg-red-600 text-white text-xs rounded-full font-bold animate-pulse">
-                            ACTIVE
+                            {t.active}
                           </span>
                         )}
                       </div>
                       <p className="text-red-800 font-medium mb-3">{alert.message}</p>
                       <div className="bg-red-100 rounded-xl p-4 mb-3">
-                        <p className="text-sm font-bold text-red-900 mb-2">Impact:</p>
+                        <p className="text-sm font-bold text-red-900 mb-2">{t.impact}:</p>
                         <p className="text-sm text-red-700">{alert.impact}</p>
                       </div>
                       <div className="bg-white rounded-xl p-4">
-                        <p className="text-sm font-bold text-gray-900 mb-2">Precautions:</p>
+                        <p className="text-sm font-bold text-gray-900 mb-2">{t.precautions}:</p>
                         <ul className="text-sm text-gray-700 space-y-1">
                           {alert.precautions.map((precaution, i) => (
                             <li key={i} className="flex items-start gap-2">
@@ -624,7 +670,7 @@ export default function Advisories() {
             </h2>
           </div>
           <div className="grid lg:grid-cols-2 gap-6">
-            {smartAdvisories.map((advisory, index) => {
+            {filteredSmartAdvisories.map((advisory, index) => {
               const Icon = categoryIcons[advisory.type] || Shield
               return (
                 <motion.div
@@ -645,22 +691,22 @@ export default function Advisories() {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">{advisory.type.replace('_', ' ')}</span>
+                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">{t[advisory.type]}</span>
                         <span className={`text-xs px-2 py-1 rounded-full border-2 font-bold ${priorityColors[advisory.priority]}`}>
-                          {advisory.priority}
+                          {t[advisory.priority]}
                         </span>
-                        <span className="text-xs text-gray-500">{advisory.confidence}% confidence</span>
+                        <span className="text-xs text-gray-500">{advisory.confidence}% {t.confidence}</span>
                       </div>
                       <h3 className="text-lg font-bold text-gray-900 mb-2">{advisory.title}</h3>
                       <p className="text-gray-700 font-medium mb-3">{advisory.message}</p>
                       
                       <div className="bg-blue-50 rounded-xl p-4 mb-3">
-                        <p className="text-sm font-bold text-blue-900 mb-1">Recommendation:</p>
+                        <p className="text-sm font-bold text-blue-900 mb-1">{t.recommendation}:</p>
                         <p className="text-sm text-blue-800">{advisory.recommendation}</p>
                       </div>
 
                       <div className="bg-gray-50 rounded-xl p-4 mb-3">
-                        <p className="text-sm font-bold text-gray-900 mb-2">Action Items:</p>
+                        <p className="text-sm font-bold text-gray-900 mb-2">{t.actionItems}:</p>
                         <ul className="text-sm text-gray-700 space-y-1">
                           {advisory.actionItems.map((item, i) => (
                             <li key={i} className="flex items-start gap-2">
@@ -688,16 +734,16 @@ export default function Advisories() {
         </motion.div>
 
         {/* Regular Alerts */}
-        {weatherAlerts.filter(alert => alert.severity !== 'critical').length > 0 && (
+        {regularAlerts.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
             className="mt-8"
           >
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Weather & System Alerts</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4">{t.weatherAlerts}</h2>
             <div className="grid gap-4">
-              {weatherAlerts.filter(alert => alert.severity !== 'critical').map((alert, index) => (
+              {regularAlerts.map((alert, index) => (
                 <motion.div
                   key={alert.id}
                   initial={{ opacity: 0, x: -20 }}
@@ -719,7 +765,7 @@ export default function Advisories() {
                         <h3 className="font-semibold">{alert.title}</h3>
                         {alert.active && (
                           <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full font-medium animate-pulse">
-                            Active
+                            {t.active}
                           </span>
                         )}
                       </div>
@@ -728,7 +774,7 @@ export default function Advisories() {
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" /> {alert.timeGenerated.toLocaleString()}
                         </span>
-                        <span className="capitalize">{alert.severity} severity</span>
+                        <span>{t[alert.severity]}</span>
                       </div>
                     </div>
                   </div>

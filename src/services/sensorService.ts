@@ -98,14 +98,15 @@ class SensorService {
       timestamp: now,
       temperature: 25.0,
       humidity: 60.0,
-      deviceId: 'ESP32-DHT11-REAL',
+      deviceId: 'ESP32-DHT11-PENDING',
       location: 'Field A'
     };
 
     return {
       current,
       historical: [current],
-      prediction: this.predictRainfall(current, [current])
+      prediction: this.predictRainfall(current, [current]),
+      source: 'initializing'
     };
   }
 
@@ -142,7 +143,7 @@ class SensorService {
 
     const prediction = this.predictRainfall(current, historical);
 
-    return { current, historical, prediction };
+    return { current, historical, prediction, source: 'simulation' };
   }
 
   private predictRainfall(current: SensorReading, historical: SensorReading[]): RainfallPrediction {
@@ -251,10 +252,12 @@ class SensorService {
 
   private async updateSensorData(): Promise<void> {
     let newReading: SensorReading | null = null;
+    let source: SensorData['source'] = 'simulation';
 
     if (ENABLE_REAL_SENSORS) {
       // Try to fetch real sensor data
       newReading = await this.fetchRealSensorData();
+      source = newReading ? 'esp32' : 'simulation-fallback';
       
       if (!newReading) {
         // Fallback to simulated data if real sensor fails
@@ -266,12 +269,14 @@ class SensorService {
     } else {
       // Use simulated data
       newReading = this.generateSimulatedReading();
+      source = 'simulation';
     }
 
     if (newReading) {
       // Update historical data (keep last 48 readings = 24 hours at 30-min intervals)
       this.sensorData.historical = [...this.sensorData.historical.slice(-47), newReading];
       this.sensorData.current = newReading;
+      this.sensorData.source = source;
       
       // Recalculate prediction with real-time data
       this.sensorData.prediction = this.predictRainfall(newReading, this.sensorData.historical);

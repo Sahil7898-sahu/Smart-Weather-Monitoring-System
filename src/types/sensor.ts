@@ -19,6 +19,7 @@ export interface SensorData {
   current: SensorReading;
   historical: SensorReading[];
   prediction: RainfallPrediction;
+  source: 'esp32' | 'simulation' | 'simulation-fallback' | 'initializing';
 }
 
 export interface SensorStatus {

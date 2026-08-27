@@ -1,16 +1,16 @@
-# Smart Weather Intelligence for Farmers
+# Smart Weather Monitoring for Farmers
 
-A React + Vite application that provides farm-focused weather monitoring, sensor dashboards, smart advisories, and climate risk analytics for farmers.
+A React + Vite prototype for farm-focused weather monitoring, sensor dashboards, rule-based advisories, and demo climate-risk analytics.
 
 ## 🚜 Project Overview
 
 This project delivers a farmer-friendly dashboard for:
 - real-time weather monitoring
 - ESP32 sensor data visualization
-- AI-based agricultural advisories
-- climate risk and seasonal forecasting
+- rule-based agricultural advisories
+- simulated climate-risk and seasonal outlooks
 
-It is built using modern frontend tools and focuses on helping farmers make informed decisions with weather and sensor intelligence.
+Live, simulated, fallback, and static demo data are labeled in the interface so they are not mistaken for verified measurements.
 
 ## 🌐 Live Demo
 
@@ -22,13 +22,13 @@ https://smart-weather-monitoring-system-pearl.vercel.app/
   - temperature, humidity, wind, UV index, and precipitation insights
   - hourly and weekly charts
 - **Smart Farming Advisories**
-  - contextual recommendations for irrigation, pest control, harvesting, planting, and protection
+  - rule-based recommendations for irrigation checks, pest control, harvesting, planting, and protection
   - Hindi / English advisory support
 - **Sensors Monitoring**
-  - ESP32 DHT11 environmental sensor integration
-  - live sensor status, connection health, battery, and calibration controls
+  - ESP32 DHT11 environmental sensor integration with simulation fallback
+  - explicit sensor-source and connection labels
 - **Climate Risk Analytics**
-  - long-term seasonal risk trends
+  - demo long-term seasonal risk trends
   - drought, flood, heatwave, pest outbreak, wind damage, and crop yield risk views
 
 ## 🧱 Tech Stack
@@ -55,4 +55,19 @@ https://smart-weather-monitoring-system-pearl.vercel.app/
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
+```
+
+Set `WEATHER_API_KEY` in `.env.local`. This credential is consumed only by the Vite development proxy and must not use a `VITE_` prefix.
+
+## Deploy on Vercel
+
+Add `WEATHER_API_KEY` as a Vercel environment variable. The browser calls the same-origin `/api/weather` serverless function, so the provider credential is not included in the frontend bundle.
+
+## Data Sources
+
+- Current weather: WeatherAPI.com through the same-origin server proxy.
+- ESP32 readings: direct local-network connection when enabled.
+- Sensor fallback: generated simulation, visibly labeled.
+- Dashboard outlooks and climate-risk analytics: heuristic/static demo data, visibly labeled.

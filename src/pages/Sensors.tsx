@@ -109,6 +109,23 @@ export default function Sensors() {
     }
   }
 
+  const sensorSource = sensorData?.source ?? 'initializing'
+  const sourceLabel = sensorSource === 'esp32'
+    ? 'Live ESP32 reading'
+    : sensorSource === 'simulation-fallback'
+      ? 'ESP32 unavailable — simulated fallback'
+      : sensorSource === 'simulation'
+        ? 'Simulated sensor reading'
+        : 'Waiting for ESP32'
+  const sourceColor = sensorSource === 'esp32'
+    ? 'bg-green-500'
+    : sensorSource === 'simulation-fallback'
+      ? 'bg-amber-500'
+      : sensorSource === 'simulation'
+        ? 'bg-blue-500'
+        : 'bg-gray-400'
+  const hasLiveEsp32 = sensorSource === 'esp32' && sensorStatus?.isConnected
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center">
@@ -130,7 +147,7 @@ export default function Sensors() {
           className="mb-8"
         >
           <h1 className="text-4xl font-bold text-gray-800 mb-2">Sensor Dashboard</h1>
-          <p className="text-gray-600">ESP32 DHT11 Environmental Monitoring</p>
+          <p className="text-gray-600">DHT11 air temperature and humidity monitoring with explicit source labels</p>
         </motion.div>
 
         {/* Status Bar */}
@@ -143,22 +160,22 @@ export default function Sensors() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2">
-                <div className={`w-3 h-3 rounded-full ${sensorStatus?.isConnected ? 'bg-green-500' : 'bg-red-500'} animate-pulse`} />
+                <div className={`w-3 h-3 rounded-full ${sourceColor} animate-pulse`} />
                 <span className="text-sm font-medium">
-                  {sensorStatus?.isConnected ? 'Connected' : 'Disconnected'}
+                  {sourceLabel}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Wifi className="w-4 h-4" />
-                <span>{sensorStatus?.signalStrength?.toFixed(0)}%</span>
+                <span>{hasLiveEsp32 ? `${sensorStatus?.signalStrength?.toFixed(0)}%` : 'Not available'}</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Battery className="w-4 h-4" />
-                <span>{sensorStatus?.batteryLevel?.toFixed(0)}%</span>
+                <span>{hasLiveEsp32 ? `${sensorStatus?.batteryLevel?.toFixed(0)}%` : 'Not available'}</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className={`w-2 h-2 rounded-full ${isRealTime ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`} />
-                <span>{isRealTime ? 'Live' : 'Manual'}</span>
+                <span>{isRealTime ? 'Auto refresh' : 'Manual refresh'}</span>
               </div>
               <div className="text-sm text-gray-600">
                 Last update: {formatTime(lastUpdate)}
@@ -174,7 +191,7 @@ export default function Sensors() {
                 }`}
               >
                 <Activity className="w-4 h-4" />
-                {isRealTime ? 'Live Mode' : 'Manual Mode'}
+                {isRealTime ? 'Auto Refresh' : 'Manual Refresh'}
               </button>
               <button
                 onClick={handleRefresh}
@@ -209,15 +226,7 @@ export default function Sensors() {
             </div>
             <div className="text-3xl font-bold text-gray-800">
               {sensorData?.current.temperature.toFixed(1)}°C
-              {isRealTime && (
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="ml-2 text-sm text-green-500 font-normal"
-                >
-                  ● Live
-                </motion.span>
-              )}
+              <span className="ml-2 text-xs text-gray-500 font-normal">{sourceLabel}</span>
             </div>
             <div className="text-sm text-gray-600 mt-2">
               Feels like {(sensorData?.current.temperature! - 2).toFixed(1)}°C
@@ -236,15 +245,7 @@ export default function Sensors() {
             </div>
             <div className="text-3xl font-bold text-gray-800">
               {sensorData?.current.humidity.toFixed(1)}%
-              {isRealTime && (
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="ml-2 text-sm text-green-500 font-normal"
-                >
-                  ● Live
-                </motion.span>
-              )}
+              <span className="ml-2 text-xs text-gray-500 font-normal">{sourceLabel}</span>
             </div>
             <div className="text-sm text-gray-600 mt-2">
               {sensorData?.current.humidity! > 70 ? 'High' : sensorData?.current.humidity! > 50 ? 'Moderate' : 'Low'}
@@ -259,7 +260,7 @@ export default function Sensors() {
           >
             <div className="flex items-center justify-between mb-4">
               {getRainfallIcon(sensorData?.prediction.intensity || 'none')}
-              <span className="text-sm text-gray-500">Rain Prediction</span>
+              <span className="text-sm text-gray-500">Heuristic Rain Estimate</span>
             </div>
             <div className="text-3xl font-bold text-gray-800">
               {sensorData?.prediction.probability}%
@@ -280,7 +281,7 @@ export default function Sensors() {
               <span className="text-sm text-gray-500">Device</span>
             </div>
             <div className="text-lg font-bold text-gray-800">
-              ESP32-DHT11
+              {sensorSource === 'esp32' ? 'ESP32-DHT11' : 'DHT11 Simulation'}
             </div>
             <div className="text-sm text-gray-600 mt-2">
               {sensorData?.current.location}
@@ -296,7 +297,7 @@ export default function Sensors() {
           className={`bg-white rounded-xl shadow-sm p-6 mb-8 border-2 ${getRainfallColor(sensorData?.prediction.intensity || 'none')}`}
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-800">Rainfall Forecast</h3>
+            <h3 className="text-xl font-bold text-gray-800">Heuristic Rainfall Estimate</h3>
             {getRainfallIcon(sensorData?.prediction.intensity || 'none')}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -320,7 +321,7 @@ export default function Sensors() {
           <div className="mt-4 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-gray-500" />
             <span className="text-sm text-gray-600">
-              Confidence: {sensorData?.prediction.confidence}% | Based on humidity and temperature trends
+              Heuristic score: {sensorData?.prediction.confidence}% | Rule-based estimate from air humidity and temperature trends
             </span>
           </div>
         </motion.div>

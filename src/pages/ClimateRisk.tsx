@@ -32,8 +32,8 @@ export default function ClimateRisk() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold">Climate Risk Prediction</h1>
-        <p className="text-gray-500 text-sm mt-1">AI-powered seasonal risk analysis and long-term climate insights</p>
+        <h1 className="text-2xl font-bold">Climate Risk Demo</h1>
+        <p className="text-gray-500 text-sm mt-1">Static illustrative values; not a live forecast or validated risk model</p>
       </div>
 
       {/* Risk Cards */}
@@ -139,7 +139,7 @@ export default function ClimateRisk() {
       >
         <div className="flex items-center gap-2 mb-6">
           <AlertTriangle className="w-5 h-5 text-amber-600" />
-          <h3 className="font-semibold">AI-Generated Risk Insights</h3>
+          <h3 className="font-semibold">Static Demo Risk Scenarios</h3>
         </div>
         <div className="grid md:grid-cols-2 gap-4">
           <div className="p-4 bg-red-50 rounded-xl border border-red-100">
@@ -150,8 +150,8 @@ export default function ClimateRisk() {
               <div>
                 <h4 className="font-semibold text-red-800 text-sm">Monsoon Flooding - High Risk</h4>
                 <p className="text-red-600 text-sm mt-1">
-                  Historical data + current SST anomalies indicate 75% probability of above-average rainfall 
-                  in July-August. Recommend elevated planting beds and improved drainage for low-lying fields.
+                  Illustrative scenario: above-average July-August rainfall could require elevated planting beds
+                  and improved drainage for low-lying fields.
                 </p>
               </div>
             </div>
@@ -164,8 +164,8 @@ export default function ClimateRisk() {
               <div>
                 <h4 className="font-semibold text-amber-800 text-sm">Pre-Monsoon Heat Stress</h4>
                 <p className="text-amber-600 text-sm mt-1">
-                  Extended dry spell predicted for May with 3-4 consecutive days above 40°C. 
-                  Increase irrigation frequency for fruit crops and consider shade nets for vegetables.
+                  Illustrative scenario: a May dry spell above 40°C could require field checks,
+                  shade nets, and irrigation decisions based on measured soil moisture.
                 </p>
               </div>
             </div>
@@ -178,8 +178,8 @@ export default function ClimateRisk() {
               <div>
                 <h4 className="font-semibold text-purple-800 text-sm">Pest Pressure Forecast</h4>
                 <p className="text-purple-600 text-sm mt-1">
-                  Model predicts lower than average whitefly and aphid pressure this season (-8%). 
-                  However, fungal pathogen risk increases with monsoon humidity. Adjust pesticide schedules.
+                  Illustrative scenario: pest pressure may change with heat and monsoon humidity.
+                  Confirm field conditions before changing pesticide schedules.
                 </p>
               </div>
             </div>
@@ -192,8 +192,8 @@ export default function ClimateRisk() {
               <div>
                 <h4 className="font-semibold text-green-800 text-sm">Crop Yield Outlook</h4>
                 <p className="text-green-600 text-sm mt-1">
-                  Overall yield risk remains low (30%) with proper mitigation. AI model recommends 
-                  drought-resistant onion varieties and early grape harvest scheduling for optimal outcomes.
+                  Illustrative scenario: crop variety and harvest timing can affect yield risk.
+                  Use local agronomy advice and validated seasonal data for real decisions.
                 </p>
               </div>
             </div>

@@ -40,15 +40,10 @@ export interface WifiLocationData {
 
 export class WifiLocationService {
   private static instance: WifiLocationService;
-  private apiKey: string;
-  private baseUrl: string;
   private cache: Map<string, { data: WifiLocationData; timestamp: number }> = new Map();
   private readonly CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
 
-  private constructor() {
-    this.apiKey = (import.meta.env as any)?.VITE_WEATHER_API_KEY || '';
-    this.baseUrl = 'https://api.weatherapi.com/v1';
-  }
+  private constructor() {}
 
   static getInstance(): WifiLocationService {
     if (!WifiLocationService.instance) {
@@ -67,43 +62,12 @@ export class WifiLocationService {
         return;
       }
 
-      console.log('📡 Starting location detection...');
-      console.log('🔍 Checking browser location capabilities...');
-      
-      // Check browser location permissions first
       if ('permissions' in navigator) {
-        navigator.permissions.query({ name: 'geolocation' }).then((result) => {
-          console.log('🔐 Location permission status:', result.state);
-        });
+        navigator.permissions.query({ name: 'geolocation' }).catch(() => undefined);
       }
 
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          console.log('📍 RAW GPS DATA RECEIVED:');
-          console.log('   Latitude:', position.coords.latitude);
-          console.log('   Longitude:', position.coords.longitude);
-          console.log('   Accuracy:', position.coords.accuracy, 'meters');
-          console.log('   Altitude:', position.coords.altitude);
-          console.log('   Altitude Accuracy:', position.coords.altitudeAccuracy);
-          console.log('   Heading:', position.coords.heading);
-          console.log('   Speed:', position.coords.speed);
-          console.log('   Timestamp:', new Date(position.timestamp).toISOString());
-
-          // Determine location source
-          let source = 'WiFi/Network';
-          if (position.coords.accuracy < 50) {
-            source = 'GPS';
-          } else if (position.coords.accuracy < 200) {
-            source = 'WiFi + GPS';
-          }
-
-          console.log('🎯 LOCATION ANALYSIS:');
-          console.log('   Source:', source);
-          console.log('   Accuracy:', `${position.coords.accuracy}m`);
-          console.log('   Coordinates:', `${position.coords.latitude.toFixed(6)}, ${position.coords.longitude.toFixed(6)}`);
-          console.log('   Expected (Neelbad):', '23.2366°N, 77.4345°E');
-          console.log('   Distance from expected:', this.calculateDistance(position.coords.latitude, position.coords.longitude, 23.2366, 77.4345).toFixed(2), 'km');
-
           resolve({
             lat: position.coords.latitude,
             lon: position.coords.longitude,
@@ -158,66 +122,22 @@ export class WifiLocationService {
     const cached = this.cache.get(cacheKey);
     
     if (cached && Date.now() - cached.timestamp < this.CACHE_DURATION) {
-      console.log('📋 Using cached weather data');
       return cached.data;
     }
 
     try {
-      console.log('🌤️ FETCHING WEATHER DATA:');
-      console.log('   Input coordinates:', { lat, lon });
-      console.log('   Expected location: Neelbad, Bhopal area');
-      
-      const url = `${this.baseUrl}/current.json?key=${this.apiKey}&q=${lat},${lon}&aqi=no`;
-      console.log('🌐 API URL:', url);
-      
-      const response = await fetch(url);
+      const query = new URLSearchParams({
+        lat: String(lat),
+        lon: String(lon)
+      });
+      const response = await fetch(`/api/weather?${query}`);
       
       if (!response.ok) {
-        throw new Error(`Weather API error: ${response.status}`);
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.error || `Weather API error: ${response.status}`);
       }
       
-      const data = await response.json();
-      console.log('✅ WEATHER API RESPONSE:');
-      console.log('   Location Name:', data.location.name);
-      console.log('   Region:', data.location.region);
-      console.log('   Country:', data.location.country);
-      console.log('   API Coordinates:', `${data.location.lat}, ${data.location.lon}`);
-      console.log('   Timezone:', data.location.tz_id);
-      console.log('   Temperature:', data.current.temp_c, '°C');
-      
-      // Check if location matches expected Neelbad, Bhopal
-      const isBhopalArea = data.location.name.toLowerCase().includes('bhopal') || 
-                         data.location.region.toLowerCase().includes('bhopal');
-      
-      console.log('🎯 LOCATION ANALYSIS:');
-      console.log('   Is Bhopal area?', isBhopalArea);
-      console.log('   Detected name:', data.location.name);
-      console.log('   Detected region:', data.location.region);
-      console.log('   Expected: Neelbad, Bhopal');
-      
-      // Check if Shamgar is being returned
-      const isShamgar = data.location.name.toLowerCase().includes('shamgar') || 
-                       data.location.region.toLowerCase().includes('shamgar');
-      
-      if (isShamgar) {
-        console.log('⚠️ SHAMGAR DETECTED - This is wrong location!');
-        console.log('   Why Shamgar? Possible issues:');
-        console.log('   1. IP-based location instead of GPS');
-        console.log('   2. VPN/Proxy interference');
-        console.log('   3. Browser using cached location');
-        console.log('   4. WiFi network location database error');
-      }
-      
-      // Calculate distance between input coordinates and API response
-      const distance = this.calculateDistance(lat, lon, data.location.lat, data.location.lon);
-      console.log('📏 Distance between input and API coordinates:', distance.toFixed(2), 'km');
-      
-      if (distance > 10) {
-        console.log('⚠️ LARGE COORDINATE MISMATCH DETECTED!');
-        console.log('   Input coords:', `${lat}, ${lon}`);
-        console.log('   API coords:', `${data.location.lat}, ${data.location.lon}`);
-        console.log('   Distance:', distance.toFixed(2), 'km');
-      }
+      const data: WifiLocationData = await response.json();
       
       this.cache.set(cacheKey, { data, timestamp: Date.now() });
       return data;

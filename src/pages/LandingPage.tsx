@@ -13,28 +13,28 @@ const features = [
   {
     icon: Shield,
     title: 'Smart Farming Advisories',
-    description: 'AI-powered crop recommendations with Hindi/English language support for irrigation, pest control, and harvesting.',
+    description: 'Rule-based crop guidance with Hindi/English language support for irrigation checks, pest control, and harvesting.',
     color: 'bg-amber-50 text-amber-600'
   },
   {
     icon: Activity,
     title: 'Sensors Monitoring',
-    description: 'Live ESP32 sensor data with temperature, humidity readings and rainfall predictions.',
+    description: 'ESP32 readings when available, with clearly labeled simulation fallback and heuristic rain estimates.',
     color: 'bg-green-50 text-green-600'
   },
   {
     icon: CloudSun,
     title: 'Climate Risk Analytics',
-    description: 'Long-term climate risk assessment to help plan crop cycles and mitigate seasonal threats.',
+    description: 'Static demonstration scenarios for exploring a future climate-risk workflow.',
     color: 'bg-rose-50 text-rose-600'
   }
 ]
 
 const stats = [
-  { label: 'Active Farmers', value: '12,500+', suffix: '' },
-  { label: 'Villages Covered', value: '850+', suffix: '' },
-  { label: 'Alerts Sent Daily', value: '250K+', suffix: '' },
-  { label: 'Accuracy Rate', value: '96', suffix: '%' }
+  { label: 'Dashboard Views', value: '4', suffix: '' },
+  { label: 'Data Modes', value: 'Live + Demo', suffix: '' },
+  { label: 'Languages', value: '2', suffix: '' },
+  { label: 'Project Stage', value: 'Prototype', suffix: '' }
 ]
 
 export default function LandingPage() {
@@ -55,15 +55,14 @@ export default function LandingPage() {
             >
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur rounded-full text-sm font-medium mb-6">
                 <CloudSun className="w-4 h-4" />
-                AI-Powered Agriculture Intelligence
+                Weather Monitoring Prototype
               </div>
               <h1 className="text-4xl lg:text-6xl font-bold leading-tight mb-6">
-                Smart Weather Intelligence{' '}
+                Smart Weather Monitoring{' '}
                 <span className="text-primary-300">for Farmers</span>
               </h1>
               <p className="text-lg text-primary-100 mb-8 max-w-xl">
-                Integrating meteorological data with machine learning to deliver hyperlocal weather insights, 
-                smart farming advisories, and climate risk analytics.
+                Combining live weather, optional ESP32 readings, rule-based advisories, and clearly labeled demo analytics.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link to="/dashboard" className="btn-primary inline-flex items-center gap-2">
@@ -153,9 +152,9 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-4 gap-8">
             {[
               { step: '01', title: 'Data Collection', desc: 'Weather APIs and IoT sensors collect real-time meteorological data from your location.' },
-              { step: '02', title: 'AI Processing', desc: 'ML models analyze patterns and predict weather outcomes with high accuracy.' },
-              { step: '03', title: 'Smart Insights', desc: 'System generates personalized farming advisories based on current conditions and crop needs.' },
-              { step: '04', title: 'Climate Analytics', desc: 'Long-term climate risk assessment helps plan crop cycles and mitigate seasonal threats.' }
+              { step: '02', title: 'Source Labeling', desc: 'The interface distinguishes live ESP32, simulated fallback, and static demo values.' },
+              { step: '03', title: 'Rule-based Guidance', desc: 'The system generates advisory examples from available environmental conditions.' },
+              { step: '04', title: 'Demo Analytics', desc: 'Illustrative climate-risk scenarios show how future validated analytics could be presented.' }
             ].map((item, index) => (
               <motion.div
                 key={item.step}
@@ -182,7 +181,7 @@ export default function LandingPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold mb-6">Ready to Transform Your Farming?</h2>
           <p className="text-primary-100 mb-8 text-lg">
-            Join thousands of farmers who rely on Smart Weather Intelligence for daily decision-making.
+            Explore the prototype and review each value's data source before using it for field decisions.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link to="/dashboard" className="btn-primary inline-flex items-center gap-2 bg-white text-primary-900 hover:bg-primary-50 shadow-none">

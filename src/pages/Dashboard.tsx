@@ -73,18 +73,15 @@ export default function Dashboard() {
             icon: Thermometer, 
             color: 'text-red-600', 
             bg: 'bg-red-100',
-            trend: 'up',
-            change: '+2° from yesterday'
+            change: 'Live WeatherAPI reading'
           },
           { 
             label: 'Humidity', 
             value: `${data.current.humidity}%`, 
-            sub: `Dew point 24°C`, 
+            sub: 'Live WeatherAPI reading',
             icon: Droplets, 
             color: 'text-blue-600', 
             bg: 'bg-blue-100',
-            trend: 'stable',
-            change: 'Normal range'
           },
           { 
             label: 'Wind', 
@@ -93,18 +90,15 @@ export default function Dashboard() {
             icon: Wind, 
             color: 'text-teal-600', 
             bg: 'bg-teal-100',
-            trend: 'down',
-            change: '-5 km/h from avg'
+            change: 'Live WeatherAPI reading'
           },
           { 
             label: 'Pressure', 
             value: `${data.current.pressure_mb} hPa`, 
-            sub: 'Rising slowly', 
+            sub: 'Live WeatherAPI reading',
             icon: Gauge, 
             color: 'text-purple-600', 
             bg: 'bg-purple-100',
-            trend: 'up',
-            change: '+2 hPa'
           },
           { 
             label: 'UV Index', 
@@ -113,18 +107,15 @@ export default function Dashboard() {
             icon: Sun, 
             color: 'text-yellow-600', 
             bg: 'bg-yellow-100',
-            trend: 'stable',
-            change: 'Peak at noon'
+            change: 'Live WeatherAPI reading'
           },
           { 
             label: 'Visibility', 
             value: `${data.current.vis_km} km`, 
-            sub: 'Clear conditions', 
+            sub: 'Live WeatherAPI reading',
             icon: Eye, 
             color: 'text-green-600', 
             bg: 'bg-green-100',
-            trend: 'stable',
-            change: 'Excellent'
           },
         ]);
       } catch (error) {
@@ -232,7 +223,7 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <h1 className="text-4xl lg:text-5xl font-bold text-gray-900">Bhopal Weather Dashboard</h1>
-                  <p className="text-lg text-gray-600 mt-1">Real-time weather monitoring for Bhopal, Madhya Pradesh</p>
+                  <p className="text-lg text-gray-600 mt-1">Live current weather with clearly labeled generated demo outlooks</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 text-base text-gray-600">
@@ -245,8 +236,8 @@ export default function Dashboard() {
                 <div className="flex items-center gap-3">
                   <AlertTriangle className="w-5 h-5 text-red-600" />
                   <div>
-                    <p className="text-sm font-bold text-red-800">2 Active Alerts</p>
-                    <p className="text-xs text-red-600">Weather warnings</p>
+                    <p className="text-sm font-bold text-red-800">2 Sample Alerts</p>
+                    <p className="text-xs text-red-600">Static demo display</p>
                   </div>
                 </div>
               </div>
@@ -270,7 +261,7 @@ export default function Dashboard() {
                     <div className="p-3 bg-yellow-500/20 rounded-xl border-2 border-yellow-500/50">
                       <CloudSun className="w-8 h-8 text-yellow-400" />
                     </div>
-                    <p className="text-2xl font-bold text-yellow-400">Current Conditions</p>
+                    <p className="text-2xl font-bold text-yellow-400">Current Conditions • Live WeatherAPI</p>
                   </div>
                   <div className="flex items-center gap-10 mb-8">
                     <div className="p-6 bg-white/10 backdrop-blur rounded-3xl border-2 border-white/20 shadow-xl">
@@ -387,7 +378,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">Hourly Forecast</h3>
-                <p className="text-base text-gray-600">Next 12 hours</p>
+                <p className="text-base text-gray-600">Generated demo values derived from current conditions</p>
               </div>
               <div className="flex gap-3">
                 <button
@@ -477,7 +468,7 @@ export default function Dashboard() {
           >
             <div className="mb-8">
               <h3 className="text-2xl font-bold text-gray-900 mb-2">7-Day Forecast</h3>
-              <p className="text-base text-gray-600">Weather outlook</p>
+              <p className="text-base text-gray-600">Generated demo outlook; not a provider forecast</p>
             </div>
             <div className="space-y-4">
               {getDailyData().map((day, index) => (
@@ -536,7 +527,7 @@ export default function Dashboard() {
         >
           <div className="mb-8">
             <h3 className="text-2xl font-bold text-gray-900 mb-2">Crop Health Monitor</h3>
-            <p className="text-base text-gray-600">Real-time crop status and recommendations</p>
+            <p className="text-base text-gray-600">Static demo crop values and sample recommendations</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {cropData.map((crop, index) => (
