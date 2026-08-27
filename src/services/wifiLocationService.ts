@@ -133,8 +133,11 @@ export class WifiLocationService {
       const response = await fetch(`/api/weather?${query}`);
       
       if (!response.ok) {
-        const payload = await response.json().catch(() => null);
-        throw new Error(payload?.error || `Weather API error: ${response.status}`);
+        const payload: { error?: string | { message?: string } } | null = await response.json().catch(() => null);
+        const providerMessage = typeof payload?.error === 'string'
+          ? payload.error
+          : payload?.error?.message;
+        throw new Error(providerMessage || `Weather API error: ${response.status}`);
       }
       
       const data: WifiLocationData = await response.json();

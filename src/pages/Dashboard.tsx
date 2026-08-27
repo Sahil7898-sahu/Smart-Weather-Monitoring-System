@@ -51,6 +51,7 @@ export default function Dashboard() {
   const [chartView, setChartView] = useState<'temp' | 'rain'>('temp')
   const [weatherData, setWeatherData] = useState<WifiLocationData | null>(null)
   const [weatherMetrics, setWeatherMetrics] = useState<WeatherMetric[]>([])
+  const [weatherError, setWeatherError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -63,6 +64,7 @@ export default function Dashboard() {
         const bhopalCoords = { lat: 23.2599, lon: 77.4126 }; // Bhopal city center coordinates
         const data = await wifiLocationService.getWeatherByCoordinates(bhopalCoords.lat, bhopalCoords.lon);
         setWeatherData(data);
+        setWeatherError(null);
         
         // Enhanced weather metrics with better colors
         setWeatherMetrics([
@@ -120,6 +122,7 @@ export default function Dashboard() {
         ]);
       } catch (error) {
         console.error('Error fetching weather data:', error);
+        setWeatherError('Live weather is unavailable. Generated outlooks that depend on current conditions are hidden.');
       } finally {
         setIsLoading(false)
       }
@@ -228,7 +231,7 @@ export default function Dashboard() {
               </div>
               <div className="flex items-center gap-3 text-base text-gray-600">
                 <MapPin className="w-5 h-5" />
-                <span className="font-medium">{weatherData ? `${weatherData.location.name}, ${weatherData.location.region}` : 'Loading...'}</span>
+                <span className="font-medium">{weatherData ? `${weatherData.location.name}, ${weatherData.location.region}` : 'Live weather unavailable'}</span>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -244,6 +247,13 @@ export default function Dashboard() {
             </div>
           </div>
         </motion.div>
+
+        {weatherError && (
+          <div className="mb-8 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
+            <AlertTriangle className="h-5 w-5 flex-shrink-0" />
+            <p className="text-sm font-medium">{weatherError}</p>
+          </div>
+        )}
 
         {/* Enhanced Current Weather Card */}
         <motion.div
@@ -261,7 +271,9 @@ export default function Dashboard() {
                     <div className="p-3 bg-yellow-500/20 rounded-xl border-2 border-yellow-500/50">
                       <CloudSun className="w-8 h-8 text-yellow-400" />
                     </div>
-                    <p className="text-2xl font-bold text-yellow-400">Current Conditions • Live WeatherAPI</p>
+                    <p className="text-2xl font-bold text-yellow-400">
+                      Current Conditions • {weatherData ? 'Live WeatherAPI' : 'Unavailable'}
+                    </p>
                   </div>
                   <div className="flex items-center gap-10 mb-8">
                     <div className="p-6 bg-white/10 backdrop-blur rounded-3xl border-2 border-white/20 shadow-xl">
@@ -269,7 +281,7 @@ export default function Dashboard() {
                     </div>
                     <div>
                       <p className="text-8xl font-black mb-4 text-white drop-shadow-lg">{weatherData ? `${weatherData.current.temp_c}°` : '--°'}</p>
-                      <p className="text-3xl text-gray-200 font-bold drop-shadow-md">{weatherData ? weatherData.current.condition.text : 'Loading...'}</p>
+                      <p className="text-3xl text-gray-200 font-bold drop-shadow-md">{weatherData ? weatherData.current.condition.text : 'Unavailable'}</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-8">
@@ -304,7 +316,9 @@ export default function Dashboard() {
                       <p className="text-yellow-300 text-lg font-bold">UV Index</p>
                     </div>
                     <p className="text-5xl font-black text-white mb-3">{weatherData ? weatherData.current.uv : '--'}</p>
-                    <p className="text-yellow-200 text-sm font-bold">{weatherData && weatherData.current.uv > 7 ? 'Very High' : 'Moderate'}</p>
+                    <p className="text-yellow-200 text-sm font-bold">
+                      {weatherData ? (weatherData.current.uv > 7 ? 'Very High' : 'Moderate') : 'Unavailable'}
+                    </p>
                   </div>
                   <div className="bg-gradient-to-br from-blue-500/10 to-blue-500/5 backdrop-blur rounded-2xl p-6 border-2 border-blue-500/30 shadow-xl hover:shadow-2xl transition-all">
                     <div className="flex items-center gap-3 mb-4">

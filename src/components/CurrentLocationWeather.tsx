@@ -35,7 +35,7 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
       });
     } catch (err) {
       console.error('❌ Bhopal weather fetch error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch Bhopal weather data');
+      setError('Live weather is unavailable. Demo and simulated views remain available.');
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,7 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
       });
     } catch (err) {
       console.error('❌ Location weather fetch error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch location weather data');
+      setError('Live weather is unavailable. Demo and simulated views remain available.');
     } finally {
       setLoading(false);
     }
@@ -104,7 +104,7 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
       <div className={`bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 ${className}`}>
         <div className="text-center">
           <WifiOff className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-white mb-2">Bhopal Weather Failed</h3>
+          <h3 className="text-xl font-semibold text-white mb-2">Live Weather Unavailable</h3>
           <p className="text-primary-200 text-sm mb-4">
             {error}
           </p>
