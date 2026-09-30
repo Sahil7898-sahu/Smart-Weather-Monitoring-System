@@ -1,6 +1,5 @@
 export interface APIConfiguration {
   weatherAPI: {
-    apiKey?: string;
     baseUrl: string;
     timeout: number;
     retryAttempts: number;
@@ -27,7 +26,6 @@ export interface APIConfiguration {
 
 export const defaultConfig: APIConfiguration = {
   weatherAPI: {
-    apiKey: undefined, // Set via environment variable
     baseUrl: 'https://api.openweathermap.org/data/2.5',
     timeout: 10000,
     retryAttempts: 3
@@ -60,7 +58,6 @@ export class ConfigManager {
 
   private constructor() {
     this.config = { ...defaultConfig };
-    this.loadFromEnvironment();
   }
 
   static getInstance(): ConfigManager {
@@ -68,14 +65,6 @@ export class ConfigManager {
       ConfigManager.instance = new ConfigManager();
     }
     return ConfigManager.instance;
-  }
-
-  private loadFromEnvironment(): void {
-    // Load API key from environment variables
-    if (typeof window !== 'undefined' && (window as any).__ENV__) {
-      const env = (window as any).__ENV__;
-      this.config.weatherAPI.apiKey = env.VITE_WEATHER_API_KEY;
-    }
   }
 
   getConfig(): APIConfiguration {
@@ -142,11 +131,3 @@ export class ConfigManager {
     }
   }
 }
-
-// Environment variable helper
-export const getEnvVar = (key: string): string | undefined => {
-  if (typeof window !== 'undefined') {
-    return (window as any).__ENV?.[key];
-  }
-  return undefined;
-};

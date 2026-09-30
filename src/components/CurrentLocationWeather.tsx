@@ -24,18 +24,8 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
       setLoading(true);
       setError(null);
       
-      console.log('🎯 Fetching Bhopal weather data...');
-      
       const bhopalCoords = { lat: 23.2599, lon: 77.4126 }; // Bhopal city center coordinates
       const data = await wifiLocationService.getWeatherByCoordinates(bhopalCoords.lat, bhopalCoords.lon);
-      
-      console.log('✅ Bhopal weather data received:', {
-        location: data.location.name,
-        region: data.location.region,
-        country: data.location.country,
-        temperature: data.current.temp_c,
-        condition: data.current.condition.text
-      });
       
       setWeatherData(data);
       setLocationInfo({
@@ -45,7 +35,7 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
       });
     } catch (err) {
       console.error('❌ Bhopal weather fetch error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch Bhopal weather data');
+      setError('Live weather is unavailable. Demo and simulated views remain available.');
     } finally {
       setLoading(false);
     }
@@ -56,21 +46,10 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
       setLoading(true);
       setError(null);
       
-      console.log('🌍 Starting current location weather fetch...');
-      console.log('🔧 Force GPS mode:', forceGPS);
-      
       // Get location info first
       const locationInfo = await wifiLocationService.getLocationInfo();
-      console.log('📡 Location detection info:', locationInfo);
       
       const data = await wifiLocationService.getCurrentLocationWeather();
-      console.log('✅ Location weather data received:', {
-        location: data.location.name,
-        region: data.location.region,
-        country: data.location.country,
-        temperature: data.current.temp_c,
-        condition: data.current.condition.text
-      });
       
       setWeatherData(data);
       setLocationInfo({
@@ -80,7 +59,7 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
       });
     } catch (err) {
       console.error('❌ Location weather fetch error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch location weather data');
+      setError('Live weather is unavailable. Demo and simulated views remain available.');
     } finally {
       setLoading(false);
     }
@@ -125,7 +104,7 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
       <div className={`bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 ${className}`}>
         <div className="text-center">
           <WifiOff className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-white mb-2">Bhopal Weather Failed</h3>
+          <h3 className="text-xl font-semibold text-white mb-2">Live Weather Unavailable</h3>
           <p className="text-primary-200 text-sm mb-4">
             {error}
           </p>
@@ -168,22 +147,13 @@ const CurrentLocationWeather: React.FC<CurrentLocationWeatherProps> = ({ classNa
         <div>
           <div className="flex items-center gap-2 mb-2">
             {getLocationIcon()}
-            <p className="text-primary-200 text-sm">Bhopal Weather</p>
+            <p className="text-primary-200 text-sm">Live WeatherAPI data</p>
           </div>
           <p className="text-white text-lg font-semibold">{location.name}, {location.region}</p>
           <p className="text-primary-200 text-sm">{location.country}</p>
           {locationInfo && (
             <div className="text-primary-300 text-xs mt-1">
-              <p>📍 {locationInfo.lat.toFixed(4)}°, {locationInfo.lon.toFixed(4)}°</p>
-              <p className="text-xs text-primary-400 mt-1">
-                📡 Data Source: {locationInfo.method}
-              </p>
-              <p className="text-xs text-primary-400 mt-1">
-                �️ City: Bhopal, Madhya Pradesh
-              </p>
-              <p className="text-xs text-primary-400 mt-1">
-                🌾 Smart Weather for Farmers
-              </p>
+              <p className="text-xs text-primary-400 mt-1">Location method: {locationInfo.method}</p>
             </div>
           )}
         </div>

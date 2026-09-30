@@ -8,10 +8,10 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <CloudSun className="w-6 h-6 text-primary-400" />
-              <span className="text-lg font-bold text-white">Smart Weather Intelligence</span>
+              <span className="text-lg font-bold text-white">Smart Weather Monitoring</span>
             </div>
             <p className="text-sm text-gray-400">
-              Empowering farmers with AI-powered weather insights, predictive analytics, and actionable advisories for sustainable agriculture.
+              A prototype combining live weather, optional ESP32 readings, rule-based guidance, and labeled demo analytics.
             </p>
           </div>
           <div>
@@ -37,7 +37,7 @@ export default function Footer() {
         </div>
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-gray-400">
-            © 2026 Smart Weather Intelligence. All rights reserved.
+            © 2026 Smart Weather Monitoring. All rights reserved.
           </p>
           <p className="text-sm text-gray-400 flex items-center gap-1">
             Made with <Heart className="w-4 h-4 text-red-500 fill-red-500" /> for Indian Farmers

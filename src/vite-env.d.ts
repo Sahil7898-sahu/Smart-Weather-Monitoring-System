@@ -1,8 +1,6 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_WEATHER_API_KEY: string
-  readonly VITE_WEATHER_API_BASE_URL: string
   readonly VITE_ESP32_IP_ADDRESS: string
   readonly VITE_ESP32_PORT: string
   readonly VITE_ESP32_TEMP_ENDPOINT: string

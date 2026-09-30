@@ -109,12 +109,12 @@ export const WeatherForecastComponent: React.FC<WeatherForecastComponentProps> =
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold flex items-center gap-2">
           <CloudRain className="h-5 w-5" />
-          7-Day Weather Forecast
+          7-Day Heuristic Forecast Demo
         </h2>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1">
             <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-xs text-green-600 font-medium">Live Prediction</span>
+            <span className="text-xs text-green-600 font-medium">Generated demo</span>
           </div>
           <span className="text-xs text-gray-500">
             Updated: {lastUpdate.toLocaleTimeString()}
@@ -182,26 +182,15 @@ export const WeatherForecastComponent: React.FC<WeatherForecastComponentProps> =
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1">
                   <span className="text-gray-500">Source:</span>
-                  <span className={`font-medium ${
-                    day.dataSource === 'sensor' ? 'text-green-600' :
-                    day.dataSource === 'api' ? 'text-blue-600' : 'text-purple-600'
-                  }`}>
-                    {day.dataSource === 'sensor' ? 'ESP32' :
-                     day.dataSource === 'api' ? 'API' : 'Combined'}
-                  </span>
+                  <span className="font-medium text-purple-600">Heuristic demo</span>
                 </div>
                 <div className={`font-medium ${getConfidenceColor(day.confidence)}`}>
-                  {Math.round(day.confidence * 100)}%
+                  Score: {Math.round(day.confidence * 100)}%
                 </div>
               </div>
               
-              {/* Influence Factors */}
               <div className="mt-2 text-xs text-gray-400">
-                <div className="flex justify-between">
-                  <span>Sensor: {Math.round(day.factors.sensorInfluence * 100)}%</span>
-                  <span>API: {Math.round(day.factors.apiInfluence * 100)}%</span>
-                  <span>Pattern: {Math.round(day.factors.historicalPattern * 100)}%</span>
-                </div>
+                Rule-based output with generated variation; not a validated forecast model.
               </div>
             </div>
           </div>
@@ -233,7 +222,7 @@ export const WeatherForecastComponent: React.FC<WeatherForecastComponentProps> =
             <div className="font-semibold text-blue-600">
               {Math.round(forecast.reduce((sum, d) => sum + d.confidence, 0) / forecast.length * 100)}%
             </div>
-            <div className="text-xs text-gray-500">Avg Confidence</div>
+            <div className="text-xs text-gray-500">Avg Heuristic Score</div>
           </div>
         </div>
       </div>
